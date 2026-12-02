@@ -51,6 +51,7 @@
 | 1.4.5 | 1. Added Wear Hand configuration function (Set/Read)<br />2. Added Vibration Intensity control function (Set/Read/Device report listener)<br />3. Auto measurement setting adds low-oxygen alert switch (blood oxygen measurement only)<br />4. Auto measurement adds Fall Detection measurement type (FALL_DETECTION) and sensitivity setting (Low/Standard/High) | 2026.10.27 |
 | 1.4.6 | 1.Added ZT79 Game Clock Setting Function | 2026.11.06 |
 | 1.4.7 | 1.Added Custom Protocol Data | 2026.11.12 |
+| 1.4.8 | 1. Personalization settings add Abnormal Heart Rate Trend, Power On/Off Voice, and Manual Measure Tone switches<br />2. Message notification adds APP_CUSTOM_MSG, VK, MAX, OK, and VK_MESSENGER types<br />3. ELanguage adds North Korean, Filipino, Bengali, and other languages<br />4. Device function status adds daSportTag, pttControlTag, and related fields<br />5. Mini-checkup data models add bloodGlucoseRisk and funSp fields | 2026.11.26 |
 ## Import SDK
 ### Add Dependency
 
@@ -644,6 +645,7 @@ public interface IDeviceFuctionDataListener extends IListener {
 | videoDial                       | EFunctionStatus | Video Dial Function Status                         |
 | photoAlbum                      | EFunctionStatus | Photo Album Function Status                        |
 | miniCheckup                     | EFunctionStatus | Mini Check-up Function Status                      |
+| daSportTag                      | int             | DA sport control protocol support type (0x00 unsupported / 0x01 supported / 0x02 supported + device HR; query via `VpSpGetUtil.getDaSportType()`) |
 
 **DeviceFunctionPackage5** -- Fifth package device functional status[Supported/Unsupported].
 
@@ -659,6 +661,13 @@ public interface IDeviceFuctionDataListener extends IListener {
 | pttControl                   | EFunctionStatus | PTT Control function                                         |
 | sportStatus                  | EFunctionStatus | Sport status function status                                 |
 | remindEvent                  | EFunctionStatus | remind event function status                                 |
+| pttControlTag                | int             | Raw support type value for PTT control function              |
+| emotion                      | EFunctionStatus | Emotion function status                                      |
+| healthLight                  | EFunctionStatus | Health light function status                                 |
+| motor                        | EFunctionStatus | Motor vibration intensity function status                    |
+| motorTag                     | int             | Raw support type value for motor vibration intensity         |
+| wearHand                     | EFunctionStatus | Wear hand configuration function status                      |
+| wearHandTag                  | int             | Raw support type value for wear hand configuration           |
 
 
 
@@ -850,6 +859,33 @@ settingDeviceLanguage(bleWriteResponse, languageDataListener, language)
 | PERSIAN           | Persian              |
 | FINNISH           | Finnish              |
 | MALAY             | Malay                |
+| KOREA_NORTH       | North Korean         |
+| FILIPINO          | Filipino             |
+| BENGALI           | Bengali              |
+| BULGARIAN         | Bulgarian            |
+| ESTONIAN          | Estonian             |
+| SLOVENIAN         | Slovenian            |
+| LATVIAN           | Latvian              |
+| NORWEGIAN         | Norwegian            |
+| URDU              | Urdu                 |
+| NIGERIAN          | Nigerian             |
+| MARATHI           | Marathi              |
+| SERBIAN           | Serbian              |
+| ICELANDIC         | Icelandic            |
+| MOLDOVAN          | Moldovan             |
+| KAZAKH            | Kazakh               |
+| GEORGIAN          | Georgian             |
+| AZERBAIJANI       | Azerbaijani          |
+| ALBANIAN          | Albanian             |
+| MONGOLIAN         | Mongolian            |
+| UZBEK             | Uzbek                |
+| MALTESE           | Maltese              |
+| MONTENEGRIN       | Montenegrin          |
+| AFRIKAANS         | Afrikaans            |
+| KYRGYZ            | Kyrgyz               |
+| MACEDONIAN        | Macedonian           |
+| DHIVEHI           | Dhivehi              |
+| SINHALA           | Sinhala              |
 | UNKONW            | Unknown              |
 
 ###### Return data
@@ -1442,6 +1478,9 @@ fun OnSettingDataChange(customSettingData: CustomSettingData?)
 | bloodComponentDetect  | EFunctionStatus   | Blood component switch                                       |
 | uricAcidUnit          | EUricAcidUnit     | Uric acid unit                                               |
 | bloodFatUnit          | EBloodFatUnit     | Blood fat unit                                               |
+| isOpenAbnormalHeartRateTrend | EFunctionStatus | Abnormal heart rate trend switch (check support via `VpSpGetUtil.isSupportAbnormalHeartRateTrend()`) |
+| isOpenPowerOnOffVoice | EFunctionStatus   | Power on/off voice setting (check support via `VpSpGetUtil.isSupportPowerOnOffVoice()`) |
+| isOpenManualMeasureTone | EFunctionStatus | Manual measurement tone setting (check support via `VpSpGetUtil.isSupportManualMeasureTone()`) |
 
 **EBloodGlucoseUnit**
 
@@ -1541,6 +1580,9 @@ changeCustomSetting(bleWriteResponse, customSettingDataListener, customSetting)
 | isOpenBloodComponentDetect  | EFunctionStatus   | Blood component automatic detection function                 |
 | uricAcidUnit                | EUricAcidUnit     | Uric acid unit setting                                       |
 | bloodFatUnit                | EBloodFatUnit     | Blood fat unit settings                                      |
+| isOpenAbnormalHeartRateTrend | EFunctionStatus  | Set abnormal heart rate trend switch (SUPPORT_OPEN / SUPPORT_CLOSE / UNSUPPORT) |
+| isOpenPowerOnOffVoice       | EFunctionStatus   | Set power on/off voice (SUPPORT_OPEN / SUPPORT_CLOSE / UNSUPPORT) |
+| isOpenManualMeasureTone     | EFunctionStatus   | Set manual measurement tone (SUPPORT_OPEN / SUPPORT_CLOSE / UNSUPPORT) |
 
 Note: **If you want to set a function on or off, you need to read Personalization Settings first to determine whether the function is supported. If it is supported, you can set the on/off status. If it is not supported, you still need to send the unsupported command. **
 
@@ -4760,6 +4802,13 @@ FunctionSocailMsgData: Message notification status
 | messenger     | EFunctionStatus | Messenger                |
 | other         | EFunctionStatus | Other messages           |
 | shieldPolice  | EFunctionStatus | Police Right             |
+| zalo          | EFunctionStatus | Zalo                     |
+| viber         | EFunctionStatus | Viber                    |
+| appCustomMsg  | EFunctionStatus | App custom message       |
+| vk            | EFunctionStatus | VK (ВКонтакте)           |
+| max           | EFunctionStatus | MAX (MAKC)               |
+| ok            | EFunctionStatus | OK (Одноклассники)       |
+| vkMessenger   | EFunctionStatus | VK Messenger             |
 
 EFunctionStatus: Function status (enumeration type)
 
@@ -4904,6 +4953,34 @@ SHIELD_POLICE((byte) 0x16),//Ignore the exclusive project
 * Messenger under facebook
 */
 MESSENGER((byte) 0x17),
+/**
+ * Zalo
+ */
+ZALO((byte) 0x18),
+/**
+ * Viber
+ */
+VIBER((byte) 0x19),
+/**
+ * App custom message
+ */
+APP_CUSTOM_MSG((byte) 0x1A),
+/**
+ * VK (ВКонтакте)
+ */
+VK((byte) 0x1B),
+/**
+ * MAX (MAKC)
+ */
+MAX((byte) 0x1C),
+/**
+ * OK (Одноклассники)
+ */
+OK((byte) 0x1D),
+/**
+ * VK Messenger
+ */
+VK_MESSENGER((byte) 0x1E),
 ```
 
 #### Mobile phone incoming call message notification type
@@ -8659,6 +8736,7 @@ void onNetOadDetailInfo(OadFileBean oadFileBean,boolean netIsNew);
 | size           | String | New firmware size               |
 | md5            | String | New firmware md5                |
 | des            | String | New version upgrade description |
+| alertType      | int    | Upgrade prompt alert type       |
 
 #### Download new firmware
 
@@ -10288,6 +10366,11 @@ private int highValue;
  * Low blood pressure, range [20-200]
  */
 private int lowValue;
+
+/**
+ * Function support flag (funSp)
+ */
+private int funSp;
 ```
 
 **PressureManualData**--Manually Measured Pressure Data
@@ -10515,6 +10598,8 @@ VPOperateManager.getInstance().setAutoMeasureSettingData(bleWriteResponse, measu
 Note: The **low-oxygen alert switch (supported by some devices)** is an auxiliary switch of blood oxygen auto measurement. When reading automatic measurement settings, a `lowOxygenAlertSwitch` value >= 0 of the blood oxygen item indicates the device supports this feature (-1 means unsupported); when setting, set `lowOxygenAlertSwitch` to 0 (off) or 1 (on) in the blood oxygen `AutoMeasureData` and call `setAutoMeasureSettingData` to send it. Other measurement items do not need it (keep -1).
 
 Note: **Sensitivity (supported by some devices)** is an optional attribute of automatic measurement. When reading automatic measurement settings, a `sensitivity` value other than `UNSUPPORT` indicates the device supports this feature; when setting, set `sensitivity` of the corresponding measurement item to `ESensitivity.LOW` / `ESensitivity.STANDARD` / `ESensitivity.HIGH` and call `setAutoMeasureSettingData` to send it. Unsupported measurement items keep `UNSUPPORT` (not sent).
+
+Note: **Scientific sleep (supported by some devices)** is reflected in the pulse rate (heart rate) configuration: if the start time and end time are the same and the interval is 0, scientific sleep is enabled, which corresponds to the pulse rate item's `currentStartMinute` being the same as `currentEndMinute` and `measureInterval` being 0.
 
 **ESensitivity** - Sensitivity enum
 
@@ -11036,6 +11121,11 @@ public class MiniCheckupDetailData {
      * 单位：mmol/L 或 mg/dL | Unit: mmol/L or mg/dL
      */
     private float bloodGlucose;
+
+    /**
+     * 血糖风险等级 | Blood Glucose Risk Level
+     */
+    private int bloodGlucoseRisk;
 
     /**
      * 体温 | Body Temperature
@@ -16414,13 +16504,13 @@ public int getCustomPassthroughMaxLength()
  *
  * @param listener 监听器，可为空 / the listener, may be null
  */
-public void setCustomDataOptListener(ICustomDataOptListener listener) {....}
+public void setCustomDataListener(ICustomDataOptListener listener) {....}
 
 /**
   * 移除客户自定义透传协议(0x04)监听
   * Remove the listener of the customer custom pass-through protocol(0x04)
   */
-public void removeCustomDataOptListener()
+public void removeCustomDataListener()
 ```
 
 **ICustomDataOptListener**：Custom Data Operation Listener

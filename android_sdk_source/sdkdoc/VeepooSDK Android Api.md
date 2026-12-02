@@ -51,6 +51,7 @@
 | 1.4.5 | 1.新增左右手佩戴配置功能（设置/读取）<br />2.新增振动强度控制功能（设置/读取/设备上报监听）<br />3.自动测量设置增加低氧提醒开关（仅血氧测量项）<br />4.自动测量新增跌倒提醒测量类型（FALL_DETECTION）与灵敏度设置（低/标准/高） | 2026.10.27 |
 | 1.4.6 | 1.新增ZT79游戏功能 | 2026.11.06 |
 | 1.4.7 | 1.新增自定义指令功能 | 2026.11.12 |
+| 1.4.8 | 1.个性化设置新增异常心率趋势、开关机语音、手动测量提示音开关<br />2.消息通知新增APP自定义消息、VK、MAX、OK、VK Messenger类型<br />3.语言枚举新增朝鲜语、菲律宾语、孟加拉语等多国语言<br />4.设备功能状态补充daSportTag、pttControlTag等功能字段<br />5.微体检数据模型补充bloodGlucoseRisk与funSp字段 | 2026.11.26 |
 
 ## 导入SDK
 添加依赖
@@ -651,6 +652,7 @@ public interface IDeviceFuctionDataListener extends IListener {
 | videoDial                       | EFunctionStatus | 视频表盘功能           |
 | photoAlbum                      | EFunctionStatus | 相册功能               |
 | miniCheckup                     | EFunctionStatus | 微体检                 |
+| daSportTag                      | int             | DA运动控制协议支持类型（0x00不支持/0x01支持/0x02支持+获取设备心率，可通过 `VpSpGetUtil.getDaSportType()` 获取） |
 
 **DeviceFunctionPackage5** -- 第五包设备功能状态[是否支持]
 
@@ -666,6 +668,13 @@ public interface IDeviceFuctionDataListener extends IListener {
 | pttControl                   | EFunctionStatus | PTT 控制功能                                                 |
 | sportStatus                  | EFunctionStatus | 运动状态功能                                                 |
 | remindEvent                  | EFunctionStatus | 提醒事件功能                                                 |
+| pttControlTag                | int             | PTT 控制功能支持类型原始值                                   |
+| emotion                      | EFunctionStatus | 情绪功能                                                     |
+| healthLight                  | EFunctionStatus | 健康灯功能                                                   |
+| motor                        | EFunctionStatus | 马达-振动强度功能                                            |
+| motorTag                     | int             | 马达-振动强度支持类型原始值                                  |
+| wearHand                     | EFunctionStatus | 左右手佩戴配置功能                                           |
+| wearHandTag                  | int             | 左右手佩戴配置支持类型原始值                                 |
 
 
 
@@ -857,6 +866,33 @@ settingDeviceLanguage(bleWriteResponse, languageDataListener, language)
 | PERSIAN           | 波斯语     |
 | FINNISH           | 芬兰语     |
 | MALAY             | 马来语     |
+| KOREA_NORTH       | 朝鲜语     |
+| FILIPINO          | 菲律宾语   |
+| BENGALI           | 孟加拉语   |
+| BULGARIAN         | 保加利亚语 |
+| ESTONIAN          | 爱沙尼亚语 |
+| SLOVENIAN         | 斯洛文尼亚语 |
+| LATVIAN           | 拉脱维亚语 |
+| NORWEGIAN         | 挪威语     |
+| URDU              | 乌尔都语   |
+| NIGERIAN          | 尼日利亚语 |
+| MARATHI           | 马拉地语   |
+| SERBIAN           | 塞尔维亚语 |
+| ICELANDIC         | 冰岛语     |
+| MOLDOVAN          | 摩尔多瓦语 |
+| KAZAKH            | 哈萨克语   |
+| GEORGIAN          | 格鲁吉亚语 |
+| AZERBAIJANI       | 阿塞拜疆语 |
+| ALBANIAN          | 阿尔巴尼亚语 |
+| MONGOLIAN         | 蒙古语     |
+| UZBEK             | 乌兹别克语 |
+| MALTESE           | 马耳他语   |
+| MONTENEGRIN       | 黑山语     |
+| AFRIKAANS         | 阿非利卡语 |
+| KYRGYZ            | 吉尔吉斯语 |
+| MACEDONIAN        | 马其顿语   |
+| DHIVEHI           | 迪维希语   |
+| SINHALA           | 僧伽罗语   |
 | UNKONW            | 未知       |
 
 ###### 返回数据
@@ -1450,6 +1486,9 @@ fun OnSettingDataChange(customSettingData: CustomSettingData?)
 | bloodComponentDetect  | EFunctionStatus   | 血液成分开关                                                 |
 | uricAcidUnit          | EUricAcidUnit     | 尿酸单位                                                     |
 | bloodFatUnit          | EBloodFatUnit     | 血脂单位                                                     |
+| isOpenAbnormalHeartRateTrend | EFunctionStatus | 异常心率趋势开关（可通过 `VpSpGetUtil.isSupportAbnormalHeartRateTrend()` 判断是否支持） |
+| isOpenPowerOnOffVoice | EFunctionStatus   | 开关机语音设置（可通过 `VpSpGetUtil.isSupportPowerOnOffVoice()` 判断是否支持） |
+| isOpenManualMeasureTone | EFunctionStatus | 手动测量检测提示音（可通过 `VpSpGetUtil.isSupportManualMeasureTone()` 判断是否支持） |
 
 **EBloodGlucoseUnit**
 
@@ -1549,6 +1588,9 @@ changeCustomSetting(bleWriteResponse, customSettingDataListener, customSetting)
 | isOpenBloodComponentDetect  | EFunctionStatus   | 血液成分自动检测功能                                         |
 | uricAcidUnit                | EUricAcidUnit     | 尿酸单位设置                                                 |
 | bloodFatUnit                | EBloodFatUnit     | 血脂单位设置                                                 |
+| isOpenAbnormalHeartRateTrend | EFunctionStatus  | 设置异常心率趋势开关（SUPPORT_OPEN 开启 / SUPPORT_CLOSE 关闭 / UNSUPPORT 不支持） |
+| isOpenPowerOnOffVoice       | EFunctionStatus   | 设置开关机语音（SUPPORT_OPEN 开启 / SUPPORT_CLOSE 关闭 / UNSUPPORT 不支持） |
+| isOpenManualMeasureTone     | EFunctionStatus   | 设置手动测量检测提示音（SUPPORT_OPEN 开启 / SUPPORT_CLOSE 关闭 / UNSUPPORT 不支持） |
 
 注意：**如果要设置某个功能的开关，需先读取个性化设置，判断该功能是否支持，如果支持才能设置开关状态，如果不支持，仍需下发不支持指令。**
 
@@ -4778,6 +4820,13 @@ FunctionSocailMsgData：消息通知状态
 | messenger     | EFunctionStatus | Messenger        |
 | other         | EFunctionStatus | 其他消息         |
 | shieldPolice  | EFunctionStatus | 警右             |
+| zalo          | EFunctionStatus | Zalo             |
+| viber         | EFunctionStatus | Viber            |
+| appCustomMsg  | EFunctionStatus | APP自定义消息    |
+| vk            | EFunctionStatus | VK(ВКонтакте)    |
+| max           | EFunctionStatus | MAX(MAKC)        |
+| ok            | EFunctionStatus | OK(Одноклассники)|
+| vkMessenger   | EFunctionStatus | VK Messenger     |
 
 EFunctionStatus：功能状态（枚举类型）
 
@@ -4921,6 +4970,34 @@ SHIELD_POLICE((byte) 0x16),//专属项目不用理会
  * facebook下的Messenger
  */
 MESSENGER((byte) 0x17),
+/**
+ * Zalo
+ */
+ZALO((byte) 0x18),
+/**
+ * Viber
+ */
+VIBER((byte) 0x19),
+/**
+ * APP自定义消息
+ */
+APP_CUSTOM_MSG((byte) 0x1A),
+/**
+ * VK(ВКонтакте)
+ */
+VK((byte) 0x1B),
+/**
+ * MAX(MAKC)
+ */
+MAX((byte) 0x1C),
+/**
+ * OK(Одноклассники)
+ */
+OK((byte) 0x1D),
+/**
+ * VK Messenger
+ */
+VK_MESSENGER((byte) 0x1E),
 ```
 
 #### 手机来电消息通知类型
@@ -8956,6 +9033,7 @@ void onNetOadDetailInfo(OadFileBean oadFileBean,boolean netIsNew);
 | size          | String | 新固件的大小    |
 | md5           | String | 新固件md5       |
 | des           | String | 新版本升级描述  |
+| alertType     | int    | 升级弹窗提醒类型 |
 
 
 
@@ -10633,6 +10711,10 @@ enum class DeviceManualDataType(val bitPosition: Int) {
      * 低压值,范围[20-200]
      */
     private int lowValue;
+    /**
+     * 功能支持位标志（funSp）
+     */
+    private int funSp;
 ```
 
 **PressureManualData**--压力手动测量数据
@@ -10863,6 +10945,8 @@ VPOperateManager.getInstance().setAutoMeasureSettingData(bleWriteResponse, measu
 注：**低氧提醒开关（部分设备支持）** 为血氧自动测量的附属开关。读取自动测量设置时，血氧项数据的 `lowOxygenAlertSwitch` 值 >= 0 表示设备支持该功能（-1 表示不支持）；设置时，在血氧的 `AutoMeasureData` 中将 `lowOxygenAlertSwitch` 置为 0（关闭）或 1（开启）后调用 `setAutoMeasureSettingData` 下发即可，其他测量项无需设置（保持 -1）。
 
 注：**灵敏度（部分设备支持）** 为自动测量的可选属性。读取自动测量设置时，测量项数据的 `sensitivity` 值不为 `UNSUPPORT` 表示设备支持该功能；设置时，将对应测量项的 `sensitivity` 置为 `ESensitivity.LOW`（低灵敏度）/ `ESensitivity.STANDARD`（标准灵敏度）/ `ESensitivity.HIGH`（高灵敏度）后调用 `setAutoMeasureSettingData` 下发即可，未支持的测量项保持 `UNSUPPORT`（不下发）。
+
+注：**科学睡眠（部分设备支持）** 通过脉率（心率）的配置体现：起始和结束时间一致，时间间隔为 0，则表示科学睡眠开启，对应脉率项数据的 `currentStartMinute` 与 `currentEndMinute` 相同且 `measureInterval` 为 0。
 
 **ESensitivity** -- 灵敏度枚举类
 
@@ -11317,6 +11401,11 @@ public class MiniCheckupDetailData {
      * 单位：mmol/L 或 mg/dL (具体单位根据实际使用场景确定)
      */
     private float bloodGlucose;
+
+    /**
+     * 血糖风险等级 (Blood Glucose Risk Level)
+     */
+    private int bloodGlucoseRisk;
 
     /**
      * 体温 (Body Temperature)
@@ -16629,13 +16718,13 @@ public int getCustomPassthroughMaxLength()
  *
  * @param listener 监听器，可为空 / the listener, may be null
  */
-public void setCustomDataOptListener(ICustomDataOptListener listener) {....}
+public void setCustomDataListener(ICustomDataOptListener listener) {....}
 
 /**
   * 移除客户自定义透传协议(0x04)监听
   * Remove the listener of the customer custom pass-through protocol(0x04)
   */
-public void removeCustomDataOptListener()
+public void removeCustomDataListener()
 ```
 
 **ICustomDataOptListener**：客户自定义数据操作监听

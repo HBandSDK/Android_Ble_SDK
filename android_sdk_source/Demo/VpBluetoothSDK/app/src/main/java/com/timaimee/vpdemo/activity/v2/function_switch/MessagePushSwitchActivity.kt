@@ -117,6 +117,10 @@ class MessagePushSwitchActivity : BaseVPBLETestActivity(), ISocialMsgDataListene
             ESocailMsg.ZALO -> socailMsgData!!.zalo = notify.status
             ESocailMsg.VIBER -> socailMsgData!!.viber = notify.status
             ESocailMsg.APP_CUSTOM_MSG -> ""
+            ESocailMsg.VK -> socailMsgData!!.vk = notify.status
+            ESocailMsg.MAX -> socailMsgData!!.max = notify.status
+            ESocailMsg.OK -> socailMsgData!!.ok = notify.status
+            ESocailMsg.VK_MESSENGER -> socailMsgData!!.vk = notify.status
         }
         vpBleManager.settingSocialMsg(defaultResponse, this, socailMsgData)
     }
