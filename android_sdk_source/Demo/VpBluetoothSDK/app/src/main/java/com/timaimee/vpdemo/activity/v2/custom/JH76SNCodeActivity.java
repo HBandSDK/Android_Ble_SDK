@@ -5,9 +5,11 @@ import android.widget.EditText;
 
 import com.timaimee.vpdemo.R;
 import com.timaimee.vpdemo.activity.v2.BaseActivity;
+import com.veepoo.protocol.VPOperateManager;
 import com.veepoo.protocol.listener.data.IJH76SNCodeOptListener;
 import com.veepoo.protocol.listener.data.IJH76SNCodeReadListener;
 import com.veepoo.protocol.model.datas.JH76SNCodeData;
+import com.veepoo.protocol.model.datas.RRIntervalData;
 import com.veepoo.protocol.model.enums.EJH76SNCodeError;
 
 /**

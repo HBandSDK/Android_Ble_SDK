@@ -78,6 +78,31 @@ public class EcgDetectActivity extends BaseVPBLETestActivity {
                 @Override
                 public void onEcgDetectStateChange(EcgDetectState ecgDetectState) {
                     String message = "-onEcgDetectStateChange-:" + ecgDetectState.toString();
+
+                    switch (ecgDetectState.getDeviceState()) {
+                        case FREE -> {
+                            Logger.t(TAG).e("-onEcgDetectStateChange-: | 正常");
+                        }
+                        case BUSY, DETECT_BP, DETECT_HEART, DETECT_AUTO_FIVE, DETECT_SP, DETECT_FTG, DETECT_PPG -> {
+                            showToast("【设备正忙】");
+                        }
+                        case CHARGING -> {
+                            showToast("【设备正在充电】");
+                        }
+                        case CHARG_LOW -> {
+                            showToast("【电池电量低】");
+                        }
+                        case UNPASS_WEAR -> {
+                            showToast("【佩戴不通过】");
+                        }
+                        case FINISH, KEEP_QUIT, UNKONW -> {
+                            Logger.t(TAG).e("-onEcgDetectStateChange-: | 未知 (一般都不会触发)");
+                        }
+                    }
+
+                    if (ecgDetectState.getWear() == 1) {
+                        showToast("【导联脱落】，请确实是否佩戴正确");
+                    }
                     Logger.t(TAG).i(message);
                 }
 
