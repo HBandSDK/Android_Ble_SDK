@@ -52,6 +52,7 @@
 | 1.4.6 | 1.Added ZT79 Game Clock Setting Function | 2026.11.06 |
 | 1.4.7 | 1.Added Custom Protocol Data | 2026.11.12 |
 | 1.4.8 | 1. Personalization settings add Abnormal Heart Rate Trend, Power On/Off Voice, and Manual Measure Tone switches<br />2. Message notification adds APP_CUSTOM_MSG, VK, MAX, OK, and VK_MESSENGER types<br />3. ELanguage adds North Korean, Filipino, Bengali, and other languages<br />4. Device function status adds daSportTag, pttControlTag, and related fields<br />5. Mini-checkup data models add bloodGlucoseRisk and funSp fields | 2026.11.26 |
+| 1.4.9 | Added Weather Relative Humidity Function | 2026.12.22 |
 ## Import SDK
 ### Add Dependency
 
@@ -8225,15 +8226,16 @@ WeatherData: Weather data
 
 WeatherEvery3Hour: Three-hour weather forecast
 
-| Member name  | Type     | Description                                                  |
-| ------------ | -------- | ------------------------------------------------------------ |
-| timeBean     | TimeData | Current time, year, month, day, hour, minute, accurate to hour, minute, second |
-| temperatureF | int      | Fahrenheit                                                   |
-| temperatureC | int      | Celsius                                                      |
-| yellowLevel  | int      | Ultraviolet intensity index                                  |
-| weatherState | int      | Weather status, this value is an int value within a specified range, the value range is determined as follows:<br/> 0-4 Sunny<br/> 5-12 Sunny to cloudy<br/> 13-16 Overcast<br/> 17-20 Showers<br/> 21-24 Thunderstorm<br/> 25-32 Hail<br/> 33-40 Light rain<br/> 41-48 Moderate rain<br/> 49-56 Heavy rain<br/> 57-72 Heavy rain<br/> 73-84 Light snow<br/> 85-100 Heavy snow<br/> 101-155 Cloudy |
-| windLevel    | String   | Wind direction level. If the wind force is a range value, please connect it with ‘-’, such as "3-5"; if it is a single value, just "3" |
-| canSeeWay    | double   | Visibility unit m, 3.16                                      |
+| Member name      | Type     | Description                                                  |
+| ---------------- | -------- | ------------------------------------------------------------ |
+| timeBean         | TimeData | Current time, year, month, day, hour, minute, accurate to hour, minute, second |
+| temperatureF     | int      | Fahrenheit                                                   |
+| temperatureC     | int      | Celsius                                                      |
+| yellowLevel      | int      | Ultraviolet intensity index                                  |
+| weatherState     | int      | Weather status, this value is an int value within a specified range, the value range is determined as follows:<br/> 0-4 Sunny<br/> 5-12 Sunny to cloudy<br/> 13-16 Overcast<br/> 17-20 Showers<br/> 21-24 Thunderstorm<br/> 25-32 Hail<br/> 33-40 Light rain<br/> 41-48 Moderate rain<br/> 49-56 Heavy rain<br/> 57-72 Heavy rain<br/> 73-84 Light snow<br/> 85-100 Heavy snow<br/> 101-155 Cloudy |
+| windLevel        | String   | Wind direction level. If the wind force is a range value, please connect it with ‘-’, such as "3-5"; if it is a single value, just "3" |
+| canSeeWay        | double   | Visibility unit m, 3.16                                      |
+| relativeHumidity | int      | Relative humidity; valid range: 0–100. This setting is only effective if the device supports this feature. To check for support, please refer to `vpBleManager.functionCheck.checkWeatherRelativeHumidity()`. |
 
 WeatherEveryDay: Daily weather forecast
 
@@ -8305,51 +8307,142 @@ WeatherStatusData: Weather status data
 
 Weather setting code example:
 
-```java
-//CRC
-int crc = 0;
-//城市名称
-String cityName = "深圳";
-//数据来源
-int sourcr = 0;
-//最近更新时间
-int year = TimeData.getSysYear();
-int month = TimeData.getSysMonth();
-int day = TimeData.getSysDay();
-TimeData lasTimeUpdate = new TimeData(year, month, day, 12, 59, 23);
-//天气列表（以小时为单位）
-List<WeatherEvery3Hour> weatherEvery3HourList = new ArrayList<>();
-TimeData every3Hour0 = new TimeData(year, month, day, 12, 59, 23);
-TimeData every3Hour1 = new TimeData(year, month, day, 15, 59, 23);
-TimeData every3Hour2 = new TimeData(year, month, day, 18, 59, 23);
-TimeData every3Hour3 = new TimeData(year, month, day, 21, 59, 23);
-WeatherEvery3Hour weatherEvery3Hour0 =
-        new WeatherEvery3Hour(every3Hour0, 60, -60, 6, 6, "3-4", 5.0);
-WeatherEvery3Hour weatherEvery3Hour1 =
-        new WeatherEvery3Hour(every3Hour1, 70, -70, 7, 7, "10-12", 5.0);
-WeatherEvery3Hour weatherEvery3Hour2 =
-        new WeatherEvery3Hour(every3Hour2, 80, -80, 8, 8, "10", 5.0);
-WeatherEvery3Hour weatherEvery3Hour3 =
-        new WeatherEvery3Hour(every3Hour3, 90, -90, 9, 9, "15", 5.0);
-weatherEvery3HourList.add(weatherEvery3Hour0);
-weatherEvery3HourList.add(weatherEvery3Hour1);
-weatherEvery3HourList.add(weatherEvery3Hour2);
-weatherEvery3HourList.add(weatherEvery3Hour3);
-//天气列表（以天为单位）
-List<WeatherEveryDay> weatherEveryDayList = new ArrayList<>();
-TimeData everyDay0 = new TimeData(year, month, day, 12, 59, 23);
-WeatherEveryDay weatherEveryDay0 = new WeatherEveryDay(everyDay0, 80, -80, 60,
-        -60, 10, 5, 10, "10-12", 5.2);
-weatherEveryDayList.add(weatherEveryDay0);
-WeatherData weatherData = new WeatherData(crc, cityName, sourcr, lasTimeUpdate, weatherEvery3HourList, weatherEveryDayList);
-VPOperateManager.getInstance().settingWeatherData(writeResponse, weatherData, new IWeatherStatusDataListener() {
-    @Override
-    public void onWeatherDataChange(WeatherStatusData weatherStatusData) {
-        String message = "settingWeatherData onWeatherDataChange read:\n" + weatherStatusData.toString();
-        Logger.t(TAG).i(message);
-        sendMsg(message, 1);
+```kotlin
+ private fun setWeatherData(cityName: String) {
+        //CRC
+        val crc = 0
+        //城市名称
+        val cityName = cityName
+        //数据来源
+        val source = 0 //默认0， 用户可以自定定义，比如通过和风天气获取，通过VC天气获取，或者通过自己服务器获取等等
+        //最近更新时间
+        val year = TimeData.getSysYear()
+        val month = TimeData.getSysMonth()
+        val day = TimeData.getSysDay()
+        val hour = TimeData.getSysHour()
+        val minute = TimeData.getSysMiute()
+        val lasTimeUpdate = TimeData(year, month, day, hour, minute, 0)
+        val isSupportRelativeHumidity = vpBleManager.functionCheck.checkWeatherRelativeHumidity()
+        //天气列表（以小时为单位）
+        val weatherEvery3HourList: MutableList<WeatherEvery3Hour> = ArrayList<WeatherEvery3Hour>()
+        for (i in 0..23) {
+            val hourTime = TimeData(year, month, day, i, 1, 0)
+            val weatherEvery3Hour =
+                WeatherEvery3Hour(hourTime, c2f(i), i, YR(), WR(), "3-4", 15.0)
+            if (isSupportRelativeHumidity) {
+                weatherEvery3Hour.relativeHumidity = RHR()
+            }
+            weatherEvery3HourList.add(weatherEvery3Hour)
+        }
+
+        for (i in 0..23) {
+            val hourTime = TimeData(year, month, day + 1, i, 1, 0)
+            val weatherEvery3Hour =
+                WeatherEvery3Hour(hourTime, c2f(i + 5), i + 5, YR(), WR(), "3-4", 15.0)
+            if (isSupportRelativeHumidity) {
+                weatherEvery3Hour.relativeHumidity = RHR()
+            }
+            weatherEvery3HourList.add(weatherEvery3Hour)
+        }
+
+        for (i in 0..23) {
+            val hourTime = TimeData(year, month, day + 2, i, 1, 0)
+            val weatherEvery3Hour =
+                WeatherEvery3Hour(hourTime, c2f(i + 10), i + 10, YR(), WR(), "3-4", 15.0)
+            if (isSupportRelativeHumidity) {
+                weatherEvery3Hour.relativeHumidity = RHR()
+            }
+            weatherEvery3HourList.add(weatherEvery3Hour)
+        }
+
+        /**
+         * 天气状态
+         * 0-4	晴
+         * 5-12	晴转多云
+         * 13-16	阴天
+         * 17-20	阵雨
+         * 21-24	雷阵雨
+         * 25-32	冰雹
+         * 33-40	小雨
+         * 41-48	中雨
+         * 49-56	大雨
+         * 57-72	暴雨
+         * 73-84	小雪
+         * 85-100	大雪
+         * 101-155	多云
+         */
+        //天气列表（以天为单位）
+        val weatherEveryDayList: MutableList<WeatherEveryDay> = ArrayList()
+        val everyDay0 = TimeData(
+            year, month, day,
+            Calendar.getInstance().get(Calendar.HOUR_OF_DAY),
+            Calendar.getInstance().get(Calendar.MINUTE), 0
+        )
+        val weatherEveryDay0 = WeatherEveryDay(
+            everyDay0,
+            c2f(23),
+            c2f(0),
+            23,
+            0, 10, weatherEvery3HourList.get(0).weatherState, weatherEvery3HourList.get(1)!!.weatherState, "10-12", 5.2
+        )
+        weatherEveryDayList.add(weatherEveryDay0)
+
+        val everyDay1 = TimeData(year, month, day + 1, 0, 0, 0)
+        val everyDay2 = TimeData(year, month, day + 2, 0, 0, 0)
+        val weatherEveryDay1 = WeatherEveryDay(
+            everyDay1,
+            c2f(28),
+            c2f(5),
+            28,
+            5, 10, weatherEvery3HourList.get(24).weatherState, weatherEvery3HourList.get(1 + 24)!!.weatherState, "10-12", 5.2
+        )
+
+        val weatherEveryDay2 = WeatherEveryDay(
+            everyDay2,
+            c2f(33),
+            c2f(10),
+            33,
+            10, 10, weatherEvery3HourList.get(24 + 24).weatherState, weatherEvery3HourList.get(1 + 24 + 24)!!.weatherState, "10-12", 5.2
+        )
+        weatherEveryDayList.add(weatherEveryDay1)
+        weatherEveryDayList.add(weatherEveryDay2)
+        val weatherData = WeatherData(crc, cityName, source, lasTimeUpdate, weatherEvery3HourList, weatherEveryDayList)
+        setWriteCmdTAG(2)
+        ccvWeatherControl.clearTestInfo()
+        ccvWeatherControl.appendBlueMiddleText("⏯️开始设置天气数据...")
+        vpBleManager.settingWeatherData(defaultResponse, weatherData, this)
     }
-});
+
+    /**
+     * 随机紫外线强度指数
+     */
+    private fun YR(): Int {
+        val random = Random()
+        return random.nextInt(6)
+    }
+
+    /**
+     * 相对湿度（0-100）
+     */
+    private fun RHR(): Int {
+        val random = Random()
+        return random.nextInt(101)
+    }
+
+    /**
+     * 随机天气类型
+     */
+    private fun WR(): Int {
+        val random = Random()
+        return random.nextInt(155)
+    }
+
+    /**
+     * 随机气温
+     */
+    private fun c2f(c: Int): Int {
+        return (32f + c * 1.8f).toInt()
+    }
 ```
 
 
@@ -16504,13 +16597,13 @@ public int getCustomPassthroughMaxLength()
  *
  * @param listener 监听器，可为空 / the listener, may be null
  */
-public void setCustomDataListener(ICustomDataOptListener listener) {....}
+public void setCustomDataOptListener(ICustomDataOptListener listener) {....}
 
 /**
   * 移除客户自定义透传协议(0x04)监听
   * Remove the listener of the customer custom pass-through protocol(0x04)
   */
-public void removeCustomDataListener()
+public void removeCustomDataOptListener()
 ```
 
 **ICustomDataOptListener**：Custom Data Operation Listener

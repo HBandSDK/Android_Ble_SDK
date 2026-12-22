@@ -52,6 +52,7 @@
 | 1.4.6 | 1.新增ZT79游戏功能 | 2026.11.06 |
 | 1.4.7 | 1.新增自定义指令功能 | 2026.11.12 |
 | 1.4.8 | 1.个性化设置新增异常心率趋势、开关机语音、手动测量提示音开关<br />2.消息通知新增APP自定义消息、VK、MAX、OK、VK Messenger类型<br />3.语言枚举新增朝鲜语、菲律宾语、孟加拉语等多国语言<br />4.设备功能状态补充daSportTag、pttControlTag等功能字段<br />5.微体检数据模型补充bloodGlucoseRisk与funSp字段 | 2026.11.26 |
+| 1.4.9 | 新增天气相对湿度 | 2026.12.22 |
 
 ## 导入SDK
 添加依赖
@@ -8519,15 +8520,16 @@ WeatherData：天气数据
 
 WeatherEvery3Hour：三小时天气预报
 
-| 成员名       | 类型     | 描述                                                         |
-| ------------ | -------- | ------------------------------------------------------------ |
-| timeBean     | TimeData | 当前的时间，年月日时分，精确到时分秒                         |
-| temperatureF | int      | 华氏度                                                       |
-| temperatureC | int      | 摄氏度                                                       |
-| yellowLevel  | int      | 紫外线强度指数                                               |
-| weatherState | int      | 天气状态，此值是一个指定范围内的int值，值域判断如下：<br/>  0-4 晴<br/>  5-12    晴转多云<br/>  13-16   阴天<br/>  17-20   阵雨<br/>  21-24   雷阵雨<br/>  25-32   冰雹<br/>  33-40   小雨<br/>  41-48   中雨<br/>  49-56   大雨<br/>  57-72   暴雨<br/>  73-84   小雪<br/>  85-100  大雪<br/>  101-155 多云 |
-| windLevel    | String   | 风向等级,如果风力是一个范围值，请用‘-’连接，例如"3-5";如果是单个值，直接"3" |
-| canSeeWay    | double   | 能见度单位m,3.16                                             |
+| 成员名           | 类型     | 描述                                                         |
+| ---------------- | -------- | ------------------------------------------------------------ |
+| timeBean         | TimeData | 当前的时间，年月日时分，精确到时分秒                         |
+| temperatureF     | int      | 华氏度                                                       |
+| temperatureC     | int      | 摄氏度                                                       |
+| yellowLevel      | int      | 紫外线强度指数                                               |
+| weatherState     | int      | 天气状态，此值是一个指定范围内的int值，值域判断如下：<br/>  0-4 晴<br/>  5-12    晴转多云<br/>  13-16   阴天<br/>  17-20   阵雨<br/>  21-24   雷阵雨<br/>  25-32   冰雹<br/>  33-40   小雨<br/>  41-48   中雨<br/>  49-56   大雨<br/>  57-72   暴雨<br/>  73-84   小雪<br/>  85-100  大雪<br/>  101-155 多云 |
+| windLevel        | String   | 风向等级,如果风力是一个范围值，请用‘-’连接，例如"3-5";如果是单个值，直接"3" |
+| canSeeWay        | double   | 能见度单位m,3.16                                             |
+| relativeHumidity | int      | 相对湿度， 有效值范围：0-100，只有当设备支持该功能是设置才有效，是否支持请参考vpBleManager.functionCheck.checkWeatherRelativeHumidity() |
 
 WeatherEveryDay：每天天气预报
 
@@ -8546,7 +8548,7 @@ WeatherEveryDay：每天天气预报
 
 IWeatherStatusDataListener：天气数据设置结果回调，当天气数据设置成功，或天气开关，天气单位发生改变时该方法会被回调
 
-```
+```java
 /**
  * 天气数据的监听，返回操作的状态
  */
@@ -8600,51 +8602,142 @@ WeatherStatusData：天气状态数据
 
 天气设置代码示例：
 
-```
-//CRC
-int crc = 0;
-//城市名称
-String cityName = "深圳";
-//数据来源
-int sourcr = 0;
-//最近更新时间
-int year = TimeData.getSysYear();
-int month = TimeData.getSysMonth();
-int day = TimeData.getSysDay();
-TimeData lasTimeUpdate = new TimeData(year, month, day, 12, 59, 23);
-//天气列表（以小时为单位）
-List<WeatherEvery3Hour> weatherEvery3HourList = new ArrayList<>();
-TimeData every3Hour0 = new TimeData(year, month, day, 12, 59, 23);
-TimeData every3Hour1 = new TimeData(year, month, day, 15, 59, 23);
-TimeData every3Hour2 = new TimeData(year, month, day, 18, 59, 23);
-TimeData every3Hour3 = new TimeData(year, month, day, 21, 59, 23);
-WeatherEvery3Hour weatherEvery3Hour0 =
-        new WeatherEvery3Hour(every3Hour0, 60, -60, 6, 6, "3-4", 5.0);
-WeatherEvery3Hour weatherEvery3Hour1 =
-        new WeatherEvery3Hour(every3Hour1, 70, -70, 7, 7, "10-12", 5.0);
-WeatherEvery3Hour weatherEvery3Hour2 =
-        new WeatherEvery3Hour(every3Hour2, 80, -80, 8, 8, "10", 5.0);
-WeatherEvery3Hour weatherEvery3Hour3 =
-        new WeatherEvery3Hour(every3Hour3, 90, -90, 9, 9, "15", 5.0);
-weatherEvery3HourList.add(weatherEvery3Hour0);
-weatherEvery3HourList.add(weatherEvery3Hour1);
-weatherEvery3HourList.add(weatherEvery3Hour2);
-weatherEvery3HourList.add(weatherEvery3Hour3);
-//天气列表（以天为单位）
-List<WeatherEveryDay> weatherEveryDayList = new ArrayList<>();
-TimeData everyDay0 = new TimeData(year, month, day, 12, 59, 23);
-WeatherEveryDay weatherEveryDay0 = new WeatherEveryDay(everyDay0, 80, -80, 60,
-        -60, 10, 5, 10, "10-12", 5.2);
-weatherEveryDayList.add(weatherEveryDay0);
-WeatherData weatherData = new WeatherData(crc, cityName, sourcr, lasTimeUpdate, weatherEvery3HourList, weatherEveryDayList);
-VPOperateManager.getInstance().settingWeatherData(writeResponse, weatherData, new IWeatherStatusDataListener() {
-    @Override
-    public void onWeatherDataChange(WeatherStatusData weatherStatusData) {
-        String message = "settingWeatherData onWeatherDataChange read:\n" + weatherStatusData.toString();
-        Logger.t(TAG).i(message);
-        sendMsg(message, 1);
+```kotlin
+ private fun setWeatherData(cityName: String) {
+        //CRC
+        val crc = 0
+        //城市名称
+        val cityName = cityName
+        //数据来源
+        val source = 0 //默认0， 用户可以自定定义，比如通过和风天气获取，通过VC天气获取，或者通过自己服务器获取等等
+        //最近更新时间
+        val year = TimeData.getSysYear()
+        val month = TimeData.getSysMonth()
+        val day = TimeData.getSysDay()
+        val hour = TimeData.getSysHour()
+        val minute = TimeData.getSysMiute()
+        val lasTimeUpdate = TimeData(year, month, day, hour, minute, 0)
+        val isSupportRelativeHumidity = vpBleManager.functionCheck.checkWeatherRelativeHumidity()
+        //天气列表（以小时为单位）
+        val weatherEvery3HourList: MutableList<WeatherEvery3Hour> = ArrayList<WeatherEvery3Hour>()
+        for (i in 0..23) {
+            val hourTime = TimeData(year, month, day, i, 1, 0)
+            val weatherEvery3Hour =
+                WeatherEvery3Hour(hourTime, c2f(i), i, YR(), WR(), "3-4", 15.0)
+            if (isSupportRelativeHumidity) {
+                weatherEvery3Hour.relativeHumidity = RHR()
+            }
+            weatherEvery3HourList.add(weatherEvery3Hour)
+        }
+
+        for (i in 0..23) {
+            val hourTime = TimeData(year, month, day + 1, i, 1, 0)
+            val weatherEvery3Hour =
+                WeatherEvery3Hour(hourTime, c2f(i + 5), i + 5, YR(), WR(), "3-4", 15.0)
+            if (isSupportRelativeHumidity) {
+                weatherEvery3Hour.relativeHumidity = RHR()
+            }
+            weatherEvery3HourList.add(weatherEvery3Hour)
+        }
+
+        for (i in 0..23) {
+            val hourTime = TimeData(year, month, day + 2, i, 1, 0)
+            val weatherEvery3Hour =
+                WeatherEvery3Hour(hourTime, c2f(i + 10), i + 10, YR(), WR(), "3-4", 15.0)
+            if (isSupportRelativeHumidity) {
+                weatherEvery3Hour.relativeHumidity = RHR()
+            }
+            weatherEvery3HourList.add(weatherEvery3Hour)
+        }
+
+        /**
+         * 天气状态
+         * 0-4	晴
+         * 5-12	晴转多云
+         * 13-16	阴天
+         * 17-20	阵雨
+         * 21-24	雷阵雨
+         * 25-32	冰雹
+         * 33-40	小雨
+         * 41-48	中雨
+         * 49-56	大雨
+         * 57-72	暴雨
+         * 73-84	小雪
+         * 85-100	大雪
+         * 101-155	多云
+         */
+        //天气列表（以天为单位）
+        val weatherEveryDayList: MutableList<WeatherEveryDay> = ArrayList()
+        val everyDay0 = TimeData(
+            year, month, day,
+            Calendar.getInstance().get(Calendar.HOUR_OF_DAY),
+            Calendar.getInstance().get(Calendar.MINUTE), 0
+        )
+        val weatherEveryDay0 = WeatherEveryDay(
+            everyDay0,
+            c2f(23),
+            c2f(0),
+            23,
+            0, 10, weatherEvery3HourList.get(0).weatherState, weatherEvery3HourList.get(1)!!.weatherState, "10-12", 5.2
+        )
+        weatherEveryDayList.add(weatherEveryDay0)
+
+        val everyDay1 = TimeData(year, month, day + 1, 0, 0, 0)
+        val everyDay2 = TimeData(year, month, day + 2, 0, 0, 0)
+        val weatherEveryDay1 = WeatherEveryDay(
+            everyDay1,
+            c2f(28),
+            c2f(5),
+            28,
+            5, 10, weatherEvery3HourList.get(24).weatherState, weatherEvery3HourList.get(1 + 24)!!.weatherState, "10-12", 5.2
+        )
+
+        val weatherEveryDay2 = WeatherEveryDay(
+            everyDay2,
+            c2f(33),
+            c2f(10),
+            33,
+            10, 10, weatherEvery3HourList.get(24 + 24).weatherState, weatherEvery3HourList.get(1 + 24 + 24)!!.weatherState, "10-12", 5.2
+        )
+        weatherEveryDayList.add(weatherEveryDay1)
+        weatherEveryDayList.add(weatherEveryDay2)
+        val weatherData = WeatherData(crc, cityName, source, lasTimeUpdate, weatherEvery3HourList, weatherEveryDayList)
+        setWriteCmdTAG(2)
+        ccvWeatherControl.clearTestInfo()
+        ccvWeatherControl.appendBlueMiddleText("⏯️开始设置天气数据...")
+        vpBleManager.settingWeatherData(defaultResponse, weatherData, this)
     }
-});
+
+    /**
+     * 随机紫外线强度指数
+     */
+    private fun YR(): Int {
+        val random = Random()
+        return random.nextInt(6)
+    }
+
+    /**
+     * 相对湿度（0-100）
+     */
+    private fun RHR(): Int {
+        val random = Random()
+        return random.nextInt(101)
+    }
+
+    /**
+     * 随机天气类型
+     */
+    private fun WR(): Int {
+        val random = Random()
+        return random.nextInt(155)
+    }
+
+    /**
+     * 随机气温
+     */
+    private fun c2f(c: Int): Int {
+        return (32f + c * 1.8f).toInt()
+    }
 ```
 
 
@@ -16718,13 +16811,13 @@ public int getCustomPassthroughMaxLength()
  *
  * @param listener 监听器，可为空 / the listener, may be null
  */
-public void setCustomDataListener(ICustomDataOptListener listener) {....}
+public void setCustomDataOptListener(ICustomDataOptListener listener) {....}
 
 /**
   * 移除客户自定义透传协议(0x04)监听
   * Remove the listener of the customer custom pass-through protocol(0x04)
   */
-public void removeCustomDataListener()
+public void removeCustomDataOptListener()
 ```
 
 **ICustomDataOptListener**：客户自定义数据操作监听
