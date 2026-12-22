@@ -21,7 +21,7 @@ import com.veepoo.protocol.model.settings.WeatherStatusSetting
 import java.util.Calendar
 import java.util.Random
 
-class WeatherActivity : BaseVPBLETestActivity(), IWeatherStatusDataListener{
+class WeatherActivity : BaseVPBLETestActivity(), IWeatherStatusDataListener {
 
     private lateinit var ccvWeatherControl: CollapseCardLogView
     private lateinit var etCityName: EditText
@@ -60,7 +60,7 @@ class WeatherActivity : BaseVPBLETestActivity(), IWeatherStatusDataListener{
             val setting = WeatherStatusSetting()
             setting.crc = crc
             setting.isOpen = rgIsOpen.checkedRadioButtonId == R.id.rbOpen
-            val unitType: EWeatherType = (rgTempUnit.checkedRadioButtonId == R.id.rbC).switch(EWeatherType.C ,EWeatherType.F)
+            val unitType: EWeatherType = (rgTempUnit.checkedRadioButtonId == R.id.rbC).switch(EWeatherType.C, EWeatherType.F)
             setting.seteWeather(unitType)
             setWriteCmdTAG(0)
             ccvWeatherControl.clearTestInfo()
@@ -81,13 +81,15 @@ class WeatherActivity : BaseVPBLETestActivity(), IWeatherStatusDataListener{
 
     override fun onCMDWriteFailed(cmdTag: Int) {
         super.onCMDWriteFailed(cmdTag)
-        when(cmdTag) {
+        when (cmdTag) {
             0 -> {
                 ccvWeatherControl.appendRedLargeText("⚠️[天气开关&单位设置]指令写入失败！")
             }
+
             1 -> {
                 ccvWeatherControl.appendRedLargeText("⚠️[天气数据读取]指令写入失败！")
             }
+
             2 -> {
                 ccvWeatherControl.appendRedLargeText("⚠️[天气数据设置]指令写入失败！")
             }
@@ -96,13 +98,15 @@ class WeatherActivity : BaseVPBLETestActivity(), IWeatherStatusDataListener{
 
     override fun onCMDWriteSuccess(cmdTag: Int) {
         super.onCMDWriteSuccess(cmdTag)
-        when(cmdTag) {
+        when (cmdTag) {
             0 -> {
                 ccvWeatherControl.appendBlueMiddleText("✅️[天气开关&单位设置}]指令写入成功！")
             }
+
             1 -> {
                 ccvWeatherControl.appendBlueMiddleText("✅[天气数据读取]指令写入成功！")
             }
+
             2 -> {
                 ccvWeatherControl.appendBlueMiddleText("✅[天气数据设置]指令写入成功！")
             }
@@ -123,12 +127,16 @@ class WeatherActivity : BaseVPBLETestActivity(), IWeatherStatusDataListener{
         val hour = TimeData.getSysHour()
         val minute = TimeData.getSysMiute()
         val lasTimeUpdate = TimeData(year, month, day, hour, minute, 0)
+        val isSupportRelativeHumidity = vpBleManager.functionCheck.checkWeatherRelativeHumidity()
         //天气列表（以小时为单位）
         val weatherEvery3HourList: MutableList<WeatherEvery3Hour> = ArrayList<WeatherEvery3Hour>()
         for (i in 0..23) {
             val hourTime = TimeData(year, month, day, i, 1, 0)
             val weatherEvery3Hour =
                 WeatherEvery3Hour(hourTime, c2f(i), i, YR(), WR(), "3-4", 15.0)
+            if (isSupportRelativeHumidity) {
+                weatherEvery3Hour.relativeHumidity = RHR()
+            }
             weatherEvery3HourList.add(weatherEvery3Hour)
         }
 
@@ -136,6 +144,9 @@ class WeatherActivity : BaseVPBLETestActivity(), IWeatherStatusDataListener{
             val hourTime = TimeData(year, month, day + 1, i, 1, 0)
             val weatherEvery3Hour =
                 WeatherEvery3Hour(hourTime, c2f(i + 5), i + 5, YR(), WR(), "3-4", 15.0)
+            if (isSupportRelativeHumidity) {
+                weatherEvery3Hour.relativeHumidity = RHR()
+            }
             weatherEvery3HourList.add(weatherEvery3Hour)
         }
 
@@ -143,6 +154,9 @@ class WeatherActivity : BaseVPBLETestActivity(), IWeatherStatusDataListener{
             val hourTime = TimeData(year, month, day + 2, i, 1, 0)
             val weatherEvery3Hour =
                 WeatherEvery3Hour(hourTime, c2f(i + 10), i + 10, YR(), WR(), "3-4", 15.0)
+            if (isSupportRelativeHumidity) {
+                weatherEvery3Hour.relativeHumidity = RHR()
+            }
             weatherEvery3HourList.add(weatherEvery3Hour)
         }
 
@@ -213,6 +227,14 @@ class WeatherActivity : BaseVPBLETestActivity(), IWeatherStatusDataListener{
     }
 
     /**
+     * 相对湿度（0-100）
+     */
+    private fun RHR(): Int {
+        val random = Random()
+        return random.nextInt(101)
+    }
+
+    /**
      * 随机天气类型
      */
     private fun WR(): Int {
@@ -233,23 +255,29 @@ class WeatherActivity : BaseVPBLETestActivity(), IWeatherStatusDataListener{
                 ccvWeatherControl.appendBlueMiddleText("✅️设置天气状态成功")
                 setWeatherData(weatherData)
             }
+
             EWeatherOprateStatus.SETTING_STATUS_FAIL -> {
                 ccvWeatherControl.appendRedLargeText("❌️设置天气状态失败")
             }
+
             EWeatherOprateStatus.SETTING_CONTENT_SUCCESS -> {
                 ccvWeatherControl.appendBlueMiddleText("✅️设置天气数据成功")
                 setWeatherData(weatherData)
             }
+
             EWeatherOprateStatus.SETTING_CONTENT_FAIL -> {
                 ccvWeatherControl.appendRedLargeText("❌️设置天气数据失败")
             }
+
             EWeatherOprateStatus.READ_SUCCESS -> {
                 ccvWeatherControl.appendBlueMiddleText("✅️读取天气数据成功")
                 setWeatherData(weatherData)
             }
+
             EWeatherOprateStatus.READ_FAIL -> {
                 ccvWeatherControl.appendRedLargeText("❌️读取天气数据失败")
             }
+
             EWeatherOprateStatus.UNKONW -> {
                 ccvWeatherControl.appendRedLargeText("❌️未知数据")
             }
@@ -258,7 +286,7 @@ class WeatherActivity : BaseVPBLETestActivity(), IWeatherStatusDataListener{
 
     private fun setWeatherData(data: WeatherStatusData) {
         ccvWeatherControl.appendResult("===>天气状态数据<===")
-        ccvWeatherControl.appendResult("开关: ${data.isOpen.toDes("开启","关闭")}")
+        ccvWeatherControl.appendResult("开关: ${data.isOpen.toDes("开启", "关闭")}")
         ccvWeatherControl.appendResult("CRC: ${data.crc}")
         ccvWeatherControl.appendResult("单位: ${(data.weatherType == EWeatherType.C).toDes("℃", "℉")}")
         crc = data.crc
