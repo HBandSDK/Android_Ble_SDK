@@ -3,13 +3,15 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/page_bg"
     android:fitsSystemWindows="true">
 
     <RelativeLayout
         android:id="@+id/main_head"
         android:layout_width="match_parent"
         android:layout_height="50dp"
-        android:background="@android:color/black">
+        android:background="@android:color/black"
+        android:elevation="2dp">
 
         <TextView
             android:id="@+id/main_title"
@@ -18,7 +20,8 @@
             android:layout_centerInParent="true"
             android:text="扫描设备"
             android:textColor="@android:color/white"
-            android:textSize="20sp" />
+            android:textSize="18sp"
+            android:textStyle="bold" />
 
         <ImageView
             android:id="@+id/scan"
@@ -27,46 +30,78 @@
             android:layout_alignParentEnd="true"
             android:layout_centerVertical="true"
             android:layout_marginEnd="20dp"
+            android:contentDescription="@null"
             android:onClick="onClick"
             android:src="@android:drawable/ic_popup_sync"
             android:visibility="visible"
             app:tint="@color/white" />
     </RelativeLayout>
 
+    <TextView
+        android:id="@+id/tvScanStatus"
+        android:layout_width="match_parent"
+        android:layout_height="34dp"
+        android:layout_below="@id/main_head"
+        android:ellipsize="end"
+        android:gravity="center_vertical"
+        android:maxLines="1"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:text="点击右上角图标开始搜索附近设备"
+        android:textColor="@color/text_secondary"
+        android:textSize="12sp" />
+
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         android:id="@+id/swRefresh"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_below="@id/main_head"
-        android:background="#ffffff">
+        android:layout_below="@id/tvScanStatus"
+        android:background="@color/page_bg">
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvBleDevice"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_marginLeft="20dp"
-            android:layout_marginRight="20dp"
+            android:clipToPadding="false"
+            android:paddingStart="14dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="14dp"
             android:scrollbars="none" />
 
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
-<!--    <androidx.recyclerview.widget.RecyclerView-->
-<!--        android:id="@+id/rvBleDevice"-->
-<!--        android:layout_below="@id/main_head"-->
-<!--        android:layout_width="match_parent"-->
-<!--        android:layout_height="match_parent"-->
-<!--        android:scrollbars="none" />-->
-
-    <TextView
+    <LinearLayout
         android:id="@+id/tvTips"
-        android:layout_centerInParent="true"
-        android:gravity="center"
-        android:padding="10dp"
-        android:textColor="@color/real_red"
-        android:textStyle="bold"
-        android:textSize="18sp"
-        android:text="如无法扫描设备，请前往系统权限设置中，确认BLE与定位权限是否开启\n(附近的设备、位置信息等权限以及精准位置开关)"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"/>
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:layout_marginStart="36dp"
+        android:layout_marginEnd="36dp"
+        android:background="@drawable/bg_device_item"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="20dp"
+        android:visibility="visible">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="未搜索到设备"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:lineSpacingExtra="3dp"
+            android:text="如无法扫描设备，请前往系统权限设置中，确认BLE与定位权限是否开启\n(附近的设备、位置信息等权限以及精准位置开关)"
+            android:textColor="@color/ecg_line"
+            android:textStyle="bold"
+            android:textSize="13sp" />
+    </LinearLayout>
 
 </RelativeLayout>

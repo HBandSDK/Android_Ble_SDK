@@ -66,6 +66,7 @@ public class CustomFunctionActivity extends BaseActivity implements AdapterView.
             case DeviceMenu.Custom.QH15_SAFETY_PROTECTION -> startActivity(new Intent(this, GNSSOptActivity.class));
             case DeviceMenu.Custom.JH151_ECG_SINGLE_LEAD_DURATION -> startActivity(new Intent(this, JH151ECGSingleLeadDurationActivity.class));
             case DeviceMenu.Custom.CUSTOM_PASSTHROUGH -> startActivity(new Intent(this, CustomDataOptActivity.class));
+            case DeviceMenu.Custom.WORSHIP_REMINDER -> startActivity(new Intent(this, WorshipReminderActivity.class));
         }
 
     }

@@ -63,13 +63,13 @@ public class EcgDetectActivity extends BaseVPBLETestActivity {
         if (id == R.id.btnStart) {
             if (!fCheck.checkECG()) {
                 showToast("当前设备不支持ECG功能");
-               return;
+                return;
             }
             vpBleManager.startDetectECG(defaultResponse, true, new IECGDetectListener() {
                 @Override
                 public void onEcgDetectInfoChange(EcgDetectInfo ecgDetectInfo) {
                     int ecgType = VpSpGetUtil.getVpSpVariInstance(EcgDetectActivity.this).getECGType();
-                    String message = "-onEcgDetectInfoChange-:" + ecgDetectInfo.toString()+",ecgType="+ecgType;
+                    String message = "-onEcgDetectInfoChange-:" + ecgDetectInfo.toString() + ",ecgType=" + ecgType;
                     mEcgHeartView.setEcgType(ecgType);
                     mEcgHeartView.setDrawHz(ecgDetectInfo.getFrequency());
                     Logger.t(TAG).i(message);
@@ -138,10 +138,10 @@ public class EcgDetectActivity extends BaseVPBLETestActivity {
                     for (int i = 0; i < filterList.size(); i++) {
                         filterAdc[i] = filterList.get(i);
                     }
-                    mEcgHeartView.changeData(filterAdc, filterPower,filterAdc.length);
+                    mEcgHeartView.changeData(filterAdc, filterPower, filterAdc.length);
                 }
             });
-        } else if(id == R.id.btnStop) {
+        } else if (id == R.id.btnStop) {
             if (!fCheck.checkECG()) {
                 showToast("当前设备不支持ECG功能");
                 return;

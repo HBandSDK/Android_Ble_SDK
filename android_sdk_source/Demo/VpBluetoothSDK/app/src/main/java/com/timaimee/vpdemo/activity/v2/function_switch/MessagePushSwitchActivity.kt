@@ -82,6 +82,11 @@ class MessagePushSwitchActivity : BaseVPBLETestActivity(), ISocialMsgDataListene
         functions.add(NotificationFunction(ESocailMsg.MESSENGER, socailMsgData.messenger, "MESSENGER"))
         functions.add(NotificationFunction(ESocailMsg.ZALO, socailMsgData.zalo, "Zalo"))
         functions.add(NotificationFunction(ESocailMsg.VIBER, socailMsgData.viber, "Viber"))
+        functions.add(NotificationFunction(ESocailMsg.APP_CUSTOM_MSG, socailMsgData.appCustomMsg, "APP自定义消息"))
+        functions.add(NotificationFunction(ESocailMsg.VK, socailMsgData.vk, "VK"))
+        functions.add(NotificationFunction(ESocailMsg.MAX, socailMsgData.max, "MAX"))
+        functions.add(NotificationFunction(ESocailMsg.OK, socailMsgData.ok, "OK"))
+        functions.add(NotificationFunction(ESocailMsg.VK_MESSENGER, socailMsgData.vkMessenger, "VK Messenger"))
 
         functions.add(NotificationFunction(ESocailMsg.G15MSG, socailMsgData.getWhats(), "G-15"))
         return functions
@@ -116,11 +121,11 @@ class MessagePushSwitchActivity : BaseVPBLETestActivity(), ISocialMsgDataListene
             ESocailMsg.MESSENGER -> socailMsgData!!.messenger = notify.status
             ESocailMsg.ZALO -> socailMsgData!!.zalo = notify.status
             ESocailMsg.VIBER -> socailMsgData!!.viber = notify.status
-            ESocailMsg.APP_CUSTOM_MSG -> ""
+            ESocailMsg.APP_CUSTOM_MSG -> socailMsgData!!.appCustomMsg = notify.status
             ESocailMsg.VK -> socailMsgData!!.vk = notify.status
             ESocailMsg.MAX -> socailMsgData!!.max = notify.status
             ESocailMsg.OK -> socailMsgData!!.ok = notify.status
-            ESocailMsg.VK_MESSENGER -> socailMsgData!!.vk = notify.status
+            ESocailMsg.VK_MESSENGER -> socailMsgData!!.vkMessenger = notify.status
         }
         vpBleManager.settingSocialMsg(defaultResponse, this, socailMsgData)
     }

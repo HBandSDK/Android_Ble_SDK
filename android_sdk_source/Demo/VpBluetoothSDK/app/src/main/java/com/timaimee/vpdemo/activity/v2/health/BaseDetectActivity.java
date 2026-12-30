@@ -52,7 +52,7 @@ public abstract class BaseDetectActivity extends AppCompatActivity implements Vi
         ImmersionBar.with(this)
                 .statusBarColorInt(Color.BLACK)      // 状态栏纯黑
                 .navigationBarColorInt(Color.BLACK)  // 可选：底部导航栏也黑
-                .statusBarDarkFont(true)   // 白色文字（必须false）
+                .statusBarDarkFont(false)   // 黑色状态栏使用白色图标
                 .fitsSystemWindows(true)             // 关键：不侵入布局
                 .init();
         vpBleManager = VPOperateManager.getInstance();

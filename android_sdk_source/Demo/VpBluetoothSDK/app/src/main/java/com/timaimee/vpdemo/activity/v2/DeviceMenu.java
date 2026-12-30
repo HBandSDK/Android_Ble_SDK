@@ -34,8 +34,8 @@ public interface DeviceMenu {
     }
 
     String[] CustomMenu = {Custom.TCM, Custom.PSAIM, Custom.ZT163_DEVICE_ALWAYS_OFF_SCREEN, Custom.G15_IMG, Custom.QX17_DATA_ACQUISITION,
-        Custom.G08W_HEALTH_ALARM_INTERVAL, Custom.G15_QR_CODE, Custom.JH58_PPG, Custom.JH76_SN_CODE, Custom.YM23PRO_WEAR_TEST,
-            Custom.QH15_SAFETY_PROTECTION, Custom.JH151_ECG_SINGLE_LEAD_DURATION, Custom.CUSTOM_PASSTHROUGH};
+        Custom.G08W_HEALTH_ALARM_INTERVAL, Custom.G15_QR_CODE, Custom.JH58_PPG, Custom.JH76_SN_CODE, Custom.YM23PRO_WEAR_TEST, Custom.QH15_SAFETY_PROTECTION, Custom.JH151_ECG_SINGLE_LEAD_DURATION,
+        Custom.CUSTOM_PASSTHROUGH, Custom.WORSHIP_REMINDER};
 
     interface Custom {
         String TCM = "秋果中医诊断";
@@ -51,6 +51,7 @@ public interface DeviceMenu {
         String QH15_SAFETY_PROTECTION = "QH15亲情守护";
         String JH151_ECG_SINGLE_LEAD_DURATION = "JH151 ECG单导测量时长";
         String CUSTOM_PASSTHROUGH = "客户自定义透传(0x04)";
+        String WORSHIP_REMINDER = "礼拜提醒(0x04 01 00)";
     }
 
     String[] OtherMenu = {Other.CONTACT, Other.ALARM, Other.MUSIC, Other.MESSAGE_PUSH, Other.IMG_TXT_PUSH, Other.WORLD_CLOCK,

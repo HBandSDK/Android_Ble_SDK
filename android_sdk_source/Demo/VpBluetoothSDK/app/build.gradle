@@ -1,13 +1,18 @@
 apply plugin: 'com.android.application'
 apply plugin: 'kotlin-android'
 
+//apply plugin: 'kotlin-android-extensions'
+
+
 project.ext {
     hasLottie = true
 }
 
 android {
     namespace "com.timaimee.vpdemo"
-    compileSdkVersion 34
+    compileSdkVersion 35
+    buildToolsVersion '35.0.0'
+
     signingConfigs {
         release {
             keyAlias 'zhongxin'
@@ -15,7 +20,11 @@ android {
             storeFile file('F:\\ExportProject\\zhongxin003.keystore')
             storePassword 'veepooandroid'
         }
+        debug {
+            initWith release
+        }
     }
+
     defaultConfig {
         applicationId "com.timaimee.vpdemo"//com.timaimee.vpdemo //com.ecg.kg
         minSdkVersion 24
@@ -24,18 +33,14 @@ android {
         versionName "2.0.0"
         ndk {
             //设置支持的SO库架构（开发者可以根据需要，选择一个或多个平台的so）
-            abiFilters "armeabi", "armeabi-v7a", "arm64-v8a", "x86","x86_64"
+            abiFilters /*"armeabi", */"armeabi-v7a", "arm64-v8a" /*, "x86", "x86_64"*/
         }
     }
     buildTypes {
         release {
-            buildConfigField("boolean", "IS_DEBUG", "false")
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.release
-        }
-        debug {
-            buildConfigField("boolean", "IS_DEBUG", "true")
+            signingConfig signingConfigs.debug
         }
     }
     sourceSets {
@@ -43,7 +48,7 @@ android {
             aidl.srcDirs = ['src/main/aidl']
         }
     }
-
+    
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
@@ -66,6 +71,41 @@ repositories {
         dirs 'libs' //this way we can find the .aar file in libs folder
     }
 }
+
+
+//dependencies {
+//    implementation fileTree(include: ['*.jar', '*.aar'], dir: 'libs')
+//    implementation files('libs/libcomx-0.5.jar')
+//    implementation files('libs/AMap2DMap_6.0.0_AMapSearch_9.4.5_AMapLocation_6.2.0_20221026.jar')
+//    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
+////    implementation files('libs/gson-2.2.4.jar')
+////    implementation files('libs/vpbluetooth-release.aar')
+////    implementation files('libs/vpprotocol-2.2.35.15.aar')
+//    testImplementation 'junit:junit:4.12'
+//    implementation 'androidx.appcompat:appcompat:1.3.1'
+//    implementation 'androidx.recyclerview:recyclerview:1.2.1'
+////    implementation 'com.android.support:design:28.0.0-alpha1'
+//    implementation 'com.orhanobut:logger:1.15'
+//    implementation 'no.nordicsemi.android.support.v18:scanner:1.4.2'
+//    implementation 'androidx.constraintlayout:constraintlayout:1.1.3'
+//    implementation project(':vpbluetooth')
+//    implementation project(path: ':vpprotocol')
+////    implementation 'com.amap.api:3dmap:latest.integration'
+////    implementation 'com.amap.api:location:latest.integration'
+////    implementation 'com.amap.api:search:latest.integration'
+//    implementation "org.jetbrains.kotlin:kotlin-stdlib:1.3.72"
+//    // 建议使用 1.5.0 或以上版本
+//    implementation 'com.google.android.material:material:1.6.0'
+//    implementation 'com.github.iielse:switchbutton:1.0.4'
+//    implementation 'com.yanzhenjie.recyclerview:support:1.3.2'
+//    implementation 'tech.gujin:toast-util:1.2.0'
+//    implementation 'io.github.lucksiege:ucrop:v3.11.2'
+//
+////    implementation 'cn.carbs.android:SegmentControlView:1.0.0'
+////    configurations {
+////        all*.exclude group: 'com.google.code.gson'
+////    }
+//}
 
 dependencies {
 
@@ -128,6 +168,7 @@ dependencies {
     implementation 'cn.carbs.android:SegmentControlView:1.0.0'
     implementation 'com.gyf.immersionbar:immersionbar:3.0.0'
 }
+
 
 configurations.all {
     resolutionStrategy.eachDependency { details ->

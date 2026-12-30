@@ -44,6 +44,7 @@
         android:required="true" />
 
     <application
+        android:name=".VpDemoApplication"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -355,6 +356,10 @@
             android:exported="false" />
         <activity
             android:name=".activity.v2.custom.CustomDataOptActivity"
+            android:configChanges="keyboardHidden"
+            android:exported="false" />
+        <activity
+            android:name=".activity.v2.custom.WorshipReminderActivity"
             android:configChanges="keyboardHidden"
             android:exported="false" />
         <activity

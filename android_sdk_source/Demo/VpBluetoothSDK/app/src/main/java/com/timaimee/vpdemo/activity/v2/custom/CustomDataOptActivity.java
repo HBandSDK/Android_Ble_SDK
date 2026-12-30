@@ -1,5 +1,6 @@
 package com.timaimee.vpdemo.activity.v2.custom;
 
+import androidx.appcompat.app.AlertDialog;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
@@ -7,8 +8,6 @@ import android.widget.ImageButton;
 import android.widget.NumberPicker;
 import android.widget.TextView;
 import android.widget.Toast;
-
-import androidx.appcompat.app.AlertDialog;
 
 import com.inuker.bluetooth.library.Code;
 import com.timaimee.vpdemo.R;

@@ -13,4 +13,15 @@
     <color name="black">#000000</color>
     <color name="white">#FFFFFF</color>
 
+    <!-- 设备扫描页面 -->
+    <color name="page_bg">#F5F6F8</color>
+    <color name="text_primary">#1A1D1F</color>
+    <color name="text_secondary">#8A9099</color>
+    <color name="device_icon_bg">#E8F1FF</color>
+    <color name="device_icon_color">#2F80ED</color>
+    <color name="device_item_stroke">#EDEFF2</color>
+    <color name="signal_strong">#34C759</color>
+    <color name="signal_medium">#FF9F0A</color>
+    <color name="signal_weak">#FF453A</color>
+
 </resources>

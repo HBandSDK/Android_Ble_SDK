@@ -3,57 +3,73 @@
 buildscript {
     ext.kotlin_version = '2.1.0'
     repositories {
+        // 优先使用 Google 和 MavenCentral
+        google()
+        mavenCentral()
         maven { url 'https://maven.aliyun.com/nexus/content/groups/public/' }
         maven { url "https://jitpack.io" }
-        mavenCentral()
-        google()
+        // jcenter 仅作为兜底（很多旧库仍需此仓库）
+        jcenter()
     }
     dependencies {
-        classpath 'com.android.tools.build:gradle:8.1.1'
+        // AGP 8.6.x 才正式支持 compileSdk 35（Android 15），IDE 同步才不会再报不支持
+        classpath 'com.android.tools.build:gradle:8.6.1'
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
+        // 注意：dokka 版本如果过低可能不兼容 Kotlin 2.1.0，如果报错可尝试升级或暂时注释
         classpath 'org.jetbrains.dokka:dokka-gradle-plugin:0.10.1'
     }
-
 }
-
 
 allprojects {
     repositories {
+        google()
+        mavenCentral()
         maven { url 'https://maven.aliyun.com/nexus/content/groups/public/' }
         maven { url "https://jitpack.io" }
-        mavenCentral()
-        google()
+        jcenter()
     }
 }
 
-task clean(type: Delete) {
-    delete rootProject.buildDir
-}
-
-// 在根目录 build.gradle 的末尾修改为：
+/**
+ * 统一管理子项目的编译选项和版本仲裁
+ */
 subprojects {
+    // 1. 解决依赖冲突（移除之前的强制降级 1.5.0 的逻辑）
+    project.configurations.all {
+        resolutionStrategy.eachDependency { details ->
+            // 如果有旧库引用了 support 库，可以将其统一指向一个版本，
+            // 但对于 AndroidX，建议让 Gradle 自动取最高版，除非有特定崩溃。
+            if (details.requested.group == 'com.android.support'
+                    && !details.requested.name.contains('multidex') ) {
+                details.useVersion "28.0.0"
+            }
+        }
+    }
+
+    // 2. 统一 JDK 17 和 Kotlin 编译配置
     afterEvaluate { project ->
-        // 关键点：检查当前 project 是否应用了 Android 相关的插件
+        // 检查是否为 Android 模块 (App 或 Library)
         def isAndroidProject = project.plugins.hasPlugin('com.android.application') ||
                 project.plugins.hasPlugin('com.android.library')
 
         if (isAndroidProject) {
-            // 只有 Android 模块才有 android {} 块
             project.android {
                 compileOptions {
                     sourceCompatibility JavaVersion.VERSION_17
                     targetCompatibility JavaVersion.VERSION_17
                 }
 
-                // 内部再检查 Kotlin 选项
+                // 如果是 Kotlin 项目，设置 jvmTarget
                 if (project.plugins.hasPlugin('kotlin-android')) {
                     kotlinOptions {
                         jvmTarget = '17'
+                        // 建议加上这个，增强对 Kotlin 新特性的支持
+                        freeCompilerArgs += ["-Xjvm-default=all"]
                     }
                 }
             }
         } else if (project.plugins.hasPlugin('kotlin') || project.plugins.hasPlugin('java')) {
-            // 如果是纯 Java/Kotlin 模块（如某些本地 Java 库），也需要同步 JVM 版本
+            // 针对纯 Java/Kotlin 模块
             project.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
                 kotlinOptions {
                     jvmTarget = "17"
@@ -67,4 +83,8 @@ subprojects {
             }
         }
     }
+}
+
+task clean(type: Delete) {
+    delete rootProject.buildDir
 }

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="40"
+    android:viewportHeight="40">
+
+    <group
+        android:name="spinner"
+        android:pivotX="20"
+        android:pivotY="20">
+
+        <path
+            android:fillColor="@color/device_icon_color"
+            android:fillAlpha="1"
+            android:pathData="M17.8,6 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0" />
+        <path
+            android:fillColor="@color/device_icon_color"
+            android:fillAlpha="0.86"
+            android:pathData="M27.7,10.1 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0" />
+        <path
+            android:fillColor="@color/device_icon_color"
+            android:fillAlpha="0.72"
+            android:pathData="M31.8,20 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0" />
+        <path
+            android:fillColor="@color/device_icon_color"
+            android:fillAlpha="0.58"
+            android:pathData="M27.7,29.9 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0" />
+        <path
+            android:fillColor="@color/device_icon_color"
+            android:fillAlpha="0.46"
+            android:pathData="M17.8,34 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0" />
+        <path
+            android:fillColor="@color/device_icon_color"
+            android:fillAlpha="0.34"
+            android:pathData="M7.9,29.9 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0" />
+        <path
+            android:fillColor="@color/device_icon_color"
+            android:fillAlpha="0.22"
+            android:pathData="M3.8,20 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0" />
+        <path
+            android:fillColor="@color/device_icon_color"
+            android:fillAlpha="0.12"
+            android:pathData="M7.9,10.1 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0" />
+    </group>
+</vector>
