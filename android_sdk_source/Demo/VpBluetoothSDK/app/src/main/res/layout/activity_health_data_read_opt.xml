@@ -342,7 +342,7 @@
         <TextView
             android:id="@+id/tvInfo"
             android:padding="10dp"
-            android:text="酸🥕别吃、酸！🍋"
+            android:text="🍋🥕别吃！"
             android:textSize="14dp"
             android:textColor="#fff"
             android:layout_width="match_parent"

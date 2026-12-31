@@ -137,17 +137,103 @@
 
                     </RadioGroup>
 
+                    <TextView
+                        android:id="@+id/tvConnectA2dp"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="是否连接A2DP:"
+                        android:textColor="#4A3F35"
+                        android:textSize="17sp"
+                        android:textStyle="bold"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/rgConnectModel"/>
+
+                    <RadioGroup
+                        android:id="@+id/rgConnectA2dp"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        app:layout_constraintBottom_toBottomOf="@id/tvConnectA2dp"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toEndOf="@id/tvConnectA2dp"
+                        app:layout_constraintTop_toTopOf="@id/tvConnectA2dp">
+
+                        <RadioButton
+                            android:id="@+id/rbA2dpOpen"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:checked="true"
+                            android:text="连接"/>
+
+                        <RadioButton
+                            android:id="@+id/rbA2dpClose"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="不连接"/>
+
+                    </RadioGroup>
+
                     <Button
                         android:id="@+id/btnBTConnect"
                         style="@style/vpButton"
                         android:text="BT连接"
-                        app:layout_constraintTop_toBottomOf="@id/tvConnectModel"/>
+                        app:layout_constraintTop_toBottomOf="@id/tvConnectA2dp"/>
 
                     <Button
                         android:id="@+id/btnBTDisconnect"
                         style="@style/vpButton"
                         android:text="BT断开"
                         app:layout_constraintTop_toBottomOf="@id/btnBTConnect"/>
+
+                    <LinearLayout
+                        android:id="@+id/llBtConnectTip"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_marginTop="12dp"
+                        android:layout_marginEnd="10dp"
+                        android:background="@drawable/bg_device_item"
+                        android:orientation="vertical"
+                        android:padding="16dp"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/btnBTDisconnect">
+
+                        <TextView
+                            android:id="@+id/tvBtTipTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center_horizontal"
+                            android:text="BT一直无法连接？"
+                            android:textColor="@color/text_primary"
+                            android:textSize="15sp"
+                            android:textStyle="bold"/>
+
+                        <TextView
+                            android:id="@+id/tvBtTipReason"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:gravity="center"
+                            android:lineSpacingExtra="3dp"
+                            android:text="蓝牙音频服务连接失败（A2DP / HFP）。\n可能是配对缓存异常、协议协商出错。"
+                            android:textColor="@color/ecg_line"
+                            android:textSize="13sp"
+                            android:textStyle="bold"/>
+
+                        <TextView
+                            android:id="@+id/tvBtTipSuggestion"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:gravity="center"
+                            android:lineSpacingExtra="3dp"
+                            android:text="建议：前往[蓝牙设置]，先取消该设备配对，再重新配对重试。"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="13sp"/>
+
+                    </LinearLayout>
 
                     <TextView
                         android:id="@+id/tvIsDeviceAutoConnect"
@@ -160,7 +246,7 @@
                         android:textStyle="bold"
                         app:layout_constraintEnd_toStartOf="@id/rgDeviceAutoConnect"
                         app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toBottomOf="@id/btnBTDisconnect"/>
+                        app:layout_constraintTop_toBottomOf="@id/llBtConnectTip"/>
 
                     <RadioGroup
                         android:id="@+id/rgDeviceAutoConnect"

@@ -90,7 +90,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:padding="8dp"
-                android:text="酸🥕别吃、酸！🍋\n"
+                android:text="🍋🥕别吃！\n"
                 android:textColor="#FFFFFF"
                 android:textSize="12sp"
                 android:fontFamily="monospace"/>
